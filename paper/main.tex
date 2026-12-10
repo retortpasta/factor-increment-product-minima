@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\title{Six Exact Minima for the\\ Factor-Increment Product Problem}
+\author{Prepared for Yusuke Saito with OpenAI Codex}
+\date{10 December 2026 \quad $\cdot$ \quad Unrefereed computational note}
+\begin{document}
+\maketitle
+\begin{abstract}
+Claudio Meller's factor-increment puzzle, in the no-unit formulation of
+Prime Puzzles 830, asks how small a product can be if adding one to
+each factor multiplies that product by a given integer. For each of the
+six multipliers requested, two reproducible integer searches independently verify
+global minimality of previously exhibited products. The minimizing
+factor multiset is unique for five of the six multipliers; for 2013
+exactly two different multisets attain the minimum.
+\end{abstract}
+\section{Six finite optimization problems}
+For $K>1$ and a finite nondecreasing list $2\le a_1\le\cdots\le a_r$,
+put $N=\prod_i a_i$ and $S=\prod_i(a_i+1)$. We seek the smallest
+$N$ with $S=KN$. Repeated factors are allowed; ones are not.
+Question 2 in [1] specifies $2012\le K\le2017$.
+Vantieghem supplied feasible factorizations for all six cases;
+van Dorst subsequently improved the first two [2]. His writeup
+reports an exhaustive search matching all six values [3], but its
+validation script only checks the two improved witnesses. The editor
+left minimality unproved [2]. We provide the full search code and
+completeness arguments for an independent verification.
+
+\textbf{Theorem.} The table gives all minimizing multisets.
+The notation $d^{[j]}$ means $j$ separate entries equal to $d$,
+not a single entry $d^j$.
+\begin{center}
+\begin{tabular}{r r l}
+\toprule $K$ & Minimum $N$ & Multiset of factors \\
+\midrule
+2012&35,757,277,839,360&$2^{[11]},3^{[10]},4,21,3520$\\
+2013&174,142,586,880&$2^{[13]},3^{[8]},54,60$\\
+&&$2^{[13]},3^{[7]},4,10,243$\\
+2014&905,541,451,776&$2^{[12]},3^{[9]},12,18,52$\\
+2015&232,190,115,840&$2^{[11]},3^{[9]},4,4,12,30$\\
+2016&483,729,408&$2^{[12]},3^{[9]},6$\\
+2017&975,198,486,528&$2^{[12]},3^{[9]},6,2016$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two 2013 decompositions differ locally: three entries $3,54,60$
+have the same product and the same incremented product as the three
+entries $4,10,243$. The exhaustive check, not this identity, proves
+there are no others at the minimum.
+\newpage
+\section{Proof by finite enumeration}
+Let $U$ be the exhibited product in each row. Direct multiplication
+checks its feasibility. A smaller solution must lie within $N\le U$.
+First fix the total number $r$ of factors: $2^r\le U$ and
+$3^r\ge K2^r$ are both necessary. At any node let $n,s$ denote the
+two prefix products and let $k$ be the number of factors still missing.
+If the next factor is $a$, monotonicity of the list implies
+\[
+ n a^k\le U,\qquad s(a+1)^k\ge Kn a^k .
+\]
+Since $(a+1)/a$ decreases in $a$, the first violation of either
+condition stops the loop over $a$. With $k>1$, require
+$s(a+1)<Kna$: after the current factor the ratio must still increase.
+With $k=1$ the only possible factor is $a=s/(Kn-s)$; test positive
+denominator, integrality, ordering, and the product cap. Starting at
+$n=s=1$ and minimum factor 2 therefore visits every feasible sorted
+list once: each nonterminal factor satisfies the loop conditions and
+the terminal one is forced. Conversely a terminal success satisfies
+the required identity exactly.
+
+A second implementation does not fix the length. Track only the integer
+remaining budget $b$, least allowed factor $m$ and required ratio $p/q>1$.
+The unique single-factor completion is $q/(p-q)$, if integral and in
+$[m,b]$. For longer completions, try $a\ge m$ with $a^2\le b$.
+At most $h=\max\{j:a^j\le b\}$ factors can remain, counting the
+one under consideration. If $(1+1/a)^h<p/q$, no extension from this
+or any larger $a$ works, since both the base and exponent decrease
+weakly. Otherwise recurse with $(\lfloor b/a\rfloor,a,pa/[q(a+1)])$
+if the residual ratio exceeds one. The budget decreases and the
+single-factor test plus branching exhaust all possibilities by induction.
+
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule $K$ & 2012 & 2013 & 2014 & 2015 & 2016 & 2017 \\
+\midrule
+Fixed-length nodes&1,057,594&17,022&60,685&20,984&454&64,738\\
+Variable-length nodes&957,058&13,220&51,000&16,526&188&54,594\\
+Solutions below $U$&0&0&0&0&0&0\\
+Solutions at $U$&1&2&1&1&1&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both exact searches return precisely the lists on page 1. This proves
+the six finite cases, not a general expression for arbitrary $K$.
+
+\small
+\textbf{Reproduction and disclosure.} Run \texttt{python3 solve.py} and
+\texttt{node crosscheck.js} from the project root; see \texttt{test\_small.py}
+for a separate unrestricted small-budget test. OpenAI Codex assisted
+with mathematics, implementation, verification and writing. The two
+runs do not constitute third-party replication. Priority is unconfirmed.
+
+\textbf{Sources.} [1] C. Rivera (ed.), \emph{Prime Puzzles 830}, Q2,
+with E. Vantieghem's contribution: \url{https://www.primepuzzles.net/puzzles/puzz_830.htm}.
+[2] C. Rivera (ed.), \emph{Prime Puzzles 1288}, item 52, B. van Dorst's
+upper bounds: \url{https://www.primepuzzles.net/puzzles/puzz_1288.htm}.
+[3] B. van Dorst, \emph{Puzzle 830: Add one to every factor, multiply by K},
+\url{https://github.com/basvandorst/praime/blob/main/writeup/830.md}.
+\end{document}
